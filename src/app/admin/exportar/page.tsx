@@ -8,20 +8,16 @@ import { Encabezado } from "@/components/Encabezado";
 import { db } from "@/lib/firebase/client";
 import { notaAutomatica } from "@/lib/notasAutomaticas";
 import { esOsteoarticular } from "@/lib/regionesEspeciales";
+import { crearDocx, type BloqueDoc } from "@/lib/crearDocx";
 import type { Modalidad, ParametroFicha, PasoProtocolo, Protocolo } from "@/types/database.types";
 
 /**
  * Exporta los protocolos de RM y TC a un documento de texto (sin imágenes),
  * pensado para estudiar o para pasárselo a una IA.
- * Se puede descargar como Word (.doc), como texto (.txt) o imprimir / guardar como PDF.
+ * Se puede descargar como Word (.docx o .doc), como texto (.txt) o imprimir / guardar como PDF.
  */
 
-type Bloque =
-  | { t: "h1"; texto: string }
-  | { t: "h2"; texto: string }
-  | { t: "h3"; texto: string }
-  | { t: "p"; texto: string }
-  | { t: "li"; texto: string };
+type Bloque = BloqueDoc;
 
 const NOMBRE_MODALIDAD: Record<Modalidad, string> = {
   RM: "RESONANCIA MAGNÉTICA (RM)",
@@ -172,6 +168,15 @@ function bloquesAHtml(bloques: Bloque[]): string {
   return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Protocolos RM y TC</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:20pt}h2{font-size:15pt;margin-top:22pt;border-bottom:1px solid #999}h3{font-size:12pt;margin-top:14pt}</style></head><body>${cuerpo}</body></html>`;
 }
 
+function descargarBlob(nombre: string, blob: Blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nombre;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 function descargar(nombre: string, contenido: string, tipo: string) {
   const blob = new Blob(["﻿", contenido], { type: tipo });
   const url = URL.createObjectURL(blob);
@@ -282,13 +287,20 @@ function PanelExportar() {
 
             <div className="mb-6 flex flex-wrap gap-2">
               <button
+                onClick={() => descargarBlob(`protocolos-RM-TC-${fecha}.docx`, crearDocx(bloques))}
+                disabled={cargando || seleccion.length === 0}
+                className="rounded bg-rm-dim px-4 py-2 text-sm font-medium text-ink hover:bg-rm hover:text-bg disabled:opacity-50"
+              >
+                ⬇ Descargar Word (.docx)
+              </button>
+              <button
                 onClick={() =>
                   descargar(`protocolos-RM-TC-${fecha}.doc`, bloquesAHtml(bloques), "application/msword")
                 }
                 disabled={cargando || seleccion.length === 0}
-                className="rounded bg-rm-dim px-4 py-2 text-sm font-medium text-ink hover:bg-rm hover:text-bg disabled:opacity-50"
+                className="rounded border border-border px-4 py-2 text-sm text-ink hover:border-rm-dim disabled:opacity-50"
               >
-                ⬇ Descargar Word (.doc)
+                ⬇ Word antiguo (.doc)
               </button>
               <button
                 onClick={() =>
