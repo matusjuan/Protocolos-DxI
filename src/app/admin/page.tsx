@@ -122,6 +122,12 @@ function PanelAdmin() {
               </p>
             </div>
             <div className="flex gap-2">
+              <Link
+                href="/admin/exportar"
+                className="rounded border border-border px-3 py-2 text-sm text-ink-dim hover:border-rm-dim hover:text-ink"
+              >
+                📄 Exportar (Word / PDF)
+              </Link>
               <button
                 onClick={descargarBackup}
                 disabled={protocolos.length === 0}
