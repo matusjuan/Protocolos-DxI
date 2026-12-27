@@ -28,6 +28,10 @@ function ArmarCombinado() {
   const [zonasDesactivadas, setZonasDesactivadas] = useState<Set<string>>(new Set());
   const [zonaDinamicaManual, setZonaDinamicaManual] = useState<string | null>(null);
   const [equipo, setEquipo] = useEquipo();
+  const [debug, setDebug] = useState(false);
+  useEffect(() => {
+    setDebug(new URLSearchParams(window.location.search).get("debug") === "1");
+  }, []);
 
   function alternarCondicion(condicion: string) {
     setCondicionesActivas((prev) => {
@@ -444,6 +448,41 @@ function ArmarCombinado() {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {debug && seleccionados.length > 0 && (
+            <div className="mb-4 rounded border border-dashed border-tc p-3 font-mono text-[11px] text-ink-dim">
+              <p className="mb-2 font-semibold text-tc">DIAGNÓSTICO (solo con ?debug=1)</p>
+              <p>equipoEfectivo: {String(equipoEfectivo)}</p>
+              <p>origenesConDinamico: {JSON.stringify(origenesConDinamico)}</p>
+              <p>zonaDinamicaActiva: {String(zonaDinamicaActiva)} · manual: {String(zonaDinamicaManual)}</p>
+              {seleccionados.map((p) => (
+                <div key={p.id} className="mt-2">
+                  <p className="text-ink">
+                    {p.patologia} · contraste: {String(!!contraste[p.id])} · soloEquipo: {String(p.soloEquipo ?? "-")}
+                  </p>
+                  {p.pasos.map((x, i) => (
+                    <p key={i} className="ml-3">
+                      {i + 1}. {x.titulo} [
+                      {[
+                        x.soloSinContraste && "S/C",
+                        x.soloConContraste && "C/C",
+                        x.despuesDeInyeccion && "POST",
+                        x.dinamico && "DIN",
+                        x.equipo && `eq:${x.equipo}`,
+                        x.condicionOpcional && `opc:${x.condicionOpcional}`,
+                        x.ocultarConCondicion && `oculta:${x.ocultarConCondicion}`,
+                        x.zona && `zona:${x.zona}`,
+                        !aplicaAEquipo(x, equipoEfectivo) && "NO-APLICA-EQUIPO",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                      ]
+                    </p>
+                  ))}
+                </div>
+              ))}
             </div>
           )}
 
