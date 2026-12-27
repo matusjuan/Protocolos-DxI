@@ -145,7 +145,9 @@ function ArmarCombinado() {
       );
       const on = !!contraste[p.id];
       const noUnir = esOsteoarticular(p.region, p.patologia);
-      const tieneDinamico = pasosDelEquipo.some((x) => x.dinamico);
+      // La dinámica "real" es la de después de inyectar. Una secuencia "solo sin
+      // contraste" nunca cuenta como dinámica, aunque tenga esa casilla guardada.
+      const tieneDinamico = pasosDelEquipo.some((x) => x.dinamico && !x.soloSinContraste);
       return { p, fija, antes, despues, reservaSiPierdeDinamico, on, noUnir, tieneDinamico };
     });
 
@@ -253,7 +255,10 @@ function ArmarCombinado() {
           parte.p.patologia !== zonaElegida &&
           origenesConDinamico.includes(parte.p.patologia)
         ) {
-          const reserva = conOrigen(parte.reservaSiPierdeDinamico, parte.p.patologia, parte.noUnir);
+          // Se les quita la marca "dinámica" para que el selector de zona no las oculte.
+          const reserva = conOrigen(parte.reservaSiPierdeDinamico, parte.p.patologia, parte.noUnir).map(
+            (x) => ({ ...x, dinamico: false })
+          );
           for (const item of reserva) {
             const yaExiste = preTotal.some((p) => clave(p.titulo) === clave(item.titulo));
             if (!yaExiste) preTotal.push(item);
