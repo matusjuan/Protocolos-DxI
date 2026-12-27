@@ -264,8 +264,13 @@ function ArmarCombinado() {
             (x) => ({ ...x, dinamico: false })
           );
           for (const item of reserva) {
-            const yaExiste = preTotal.some((p) => clave(p.titulo) === clave(item.titulo));
-            if (!yaExiste) preTotal.push(item);
+            // La referencia sin contraste del estudio que perdió el dinámico va como
+            // fila propia, aunque otro estudio tenga una secuencia con el mismo nombre
+            // (ej: "3D Ax Lava (S/C)" de abdomen y de pelvis): se adquieren por separado.
+            const yaExiste = preTotal.some(
+              (p) => clave(p.titulo) === clave(item.titulo) && p._origen === item._origen
+            );
+            if (!yaExiste) preTotal.push({ ...item, _noUnir: true });
           }
         }
       }
