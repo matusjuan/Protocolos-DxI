@@ -160,6 +160,10 @@ function ArmarCombinado() {
 
     const clave = (titulo: string) => titulo.trim().toLowerCase();
 
+    // Las secuencias Lava se hacen siempre por separado para cada estudio
+    // (cada región tiene su propio FOV), así que nunca se unen aunque se llamen igual.
+    const esLava = (titulo: string) => /lava/i.test(titulo);
+
     function deduplicar(lista: ItemMezcla[]): ItemMezcla[] {
       const vistos = new Map<string, ItemMezcla>();
       const resultado: ItemMezcla[] = [];
@@ -171,7 +175,7 @@ function ArmarCombinado() {
         // (ej. "3D Ax Lava dinámico"), tienen que quedar separadas para
         // que el selector de "¿en qué zona se dispara el contraste?"
         // pueda elegir una sin que ya vengan fusionadas.
-        const sinUnir = item._noUnir || item.dinamico;
+        const sinUnir = item._noUnir || item.dinamico || esLava(item.titulo);
         const k = sinUnir
           ? `__sin-unir__${idx}__${item._origen}__${clave(item.titulo)}`
           : clave(item.titulo);
@@ -215,12 +219,12 @@ function ArmarCombinado() {
     // nunca se unen (osteoarticular / pelvis ósea) y las dinámicas.
     const preClaves = new Map(
       preTotal
-        .filter((item) => !item._noUnir && !item.dinamico)
+        .filter((item) => !item._noUnir && !item.dinamico && !esLava(item.titulo))
         .map((item) => [clave(item.titulo), item])
     );
     const postTotal: ItemMezcla[] = [];
     for (const item of postCandidatos) {
-      if (item._noUnir || item.dinamico) {
+      if (item._noUnir || item.dinamico || esLava(item.titulo)) {
         postTotal.push(item);
         continue;
       }
